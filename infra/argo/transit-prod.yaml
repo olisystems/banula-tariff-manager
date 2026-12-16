@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tariff-manager-transit-prod
+  namespace: argocd
+  labels:
+    repo: banula-tariff-manager
+    env: transit-prod
+spec:
+  project: banula
+  source:
+    repoURL: https://github.com/olisystems/banula-tariff-manager.git
+    targetRevision: v1.7.0
+    path: infra/helm
+    helm:
+      parameters:
+        - name: oli-app.image.tag
+          value: "v1.7.0"
+      valueFiles:
+        - values.yaml
+        - values.prod.yaml
+  destination:
+    name: move-prod-cluster
+    namespace: transit-prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
